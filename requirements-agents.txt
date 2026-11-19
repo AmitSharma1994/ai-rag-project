@@ -1,0 +1,5 @@
+# Versions used for this lab; full environment snapshot is requirements-agents-lock.txt.
+langchain==1.4.6
+langgraph==1.2.15
+langgraph-checkpoint-sqlite==3.1.2
+langchain-ollama==1.1.0

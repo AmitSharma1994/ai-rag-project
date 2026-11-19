@@ -1,0 +1,106 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Interview lab - IAM protected API, Lambda, private S3 and optional Bedrock.
+Parameters:
+  Mode:
+    Type: String
+    Default: demo
+    AllowedValues: [demo, bedrock]
+  ModelId:
+    Type: String
+    Default: NOT_CONFIGURED
+    Description: Direct regional Bedrock foundation-model ID supporting Converse. Not an inference-profile ID.
+    AllowedPattern: '[A-Za-z0-9.:_-]+'
+Resources:
+  Documents:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+  DocumentsPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Documents
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt Documents.Arn
+              - !Sub '${Documents.Arn}/*'
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+  Api:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: lab
+      EndpointConfiguration:
+        Type: REGIONAL
+      Auth:
+        DefaultAuthorizer: AWS_IAM
+      MethodSettings:
+        - ResourcePath: '/*'
+          HttpMethod: '*'
+          ThrottlingBurstLimit: 2
+          ThrottlingRateLimit: 1
+  AskFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: build/app/
+      Handler: app.handler
+      Runtime: python3.12
+      Architectures: [x86_64]
+      MemorySize: 1024
+      Timeout: 28
+      Environment:
+        Variables:
+          DOCUMENT_BUCKET: !Ref Documents
+          MODE: !Ref Mode
+          MODEL_ID: !Ref ModelId
+          LANGSMITH_TRACING: 'false'
+          LANGCHAIN_TRACING_V2: 'false'
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: s3:GetObject
+              Resource: !Sub '${Documents.Arn}/documents/*'
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${ModelId}'
+      Events:
+        Ask:
+          Type: Api
+          Properties:
+            RestApiId: !Ref Api
+            Path: /ask
+            Method: post
+  FunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub '/aws/lambda/${AskFunction}'
+      RetentionInDays: 7
+Outputs:
+  ApiUrl:
+    Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}/lab/ask'
+  InvokeArn:
+    Value: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/lab/POST/ask'
+  DocumentBucket:
+    Value: !Ref Documents
+  FunctionName:
+    Value: !Ref AskFunction

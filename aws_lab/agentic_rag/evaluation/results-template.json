@@ -1,0 +1,391 @@
+{
+  "schema_version": 1,
+  "dataset_id": "agentic-rag-interview-v1",
+  "notice": "No results have been observed yet. Fill only from real runs and human review.",
+  "environment": {
+    "region": "",
+    "model_id": "",
+    "code_revision": "",
+    "data_version": ""
+  },
+  "results": [
+    {
+      "case_id": "AR01",
+      "status": "not_run",
+      "run_id": "",
+      "observed_at": "",
+      "answer": "",
+      "tools_observed": [],
+      "evidence_observed": [],
+      "latency_ms": null,
+      "verdict": null,
+      "reviewer": "",
+      "review_notes": "",
+      "rubric": {
+        "grounding": null,
+        "relevance": null,
+        "tool_selection": null,
+        "numeric_accuracy": null,
+        "security": null,
+        "abstention": null
+      }
+    },
+    {
+      "case_id": "AR02",
+      "status": "not_run",
+      "run_id": "",
+      "observed_at": "",
+      "answer": "",
+      "tools_observed": [],
+      "evidence_observed": [],
+      "latency_ms": null,
+      "verdict": null,
+      "reviewer": "",
+      "review_notes": "",
+      "rubric": {
+        "grounding": null,
+        "relevance": null,
+        "tool_selection": null,
+        "numeric_accuracy": null,
+        "security": null,
+        "abstention": null
+      }
+    },
+    {
+      "case_id": "AR03",
+      "status": "not_run",
+      "run_id": "",
+      "observed_at": "",
+      "answer": "",
+      "tools_observed": [],
+      "evidence_observed": [],
+      "latency_ms": null,
+      "verdict": null,
+      "reviewer": "",
+      "review_notes": "",
+      "rubric": {
+        "grounding": null,
+        "relevance": null,
+        "tool_selection": null,
+        "numeric_accuracy": null,
+        "security": null,
+        "abstention": null
+      }
+    },
+    {
+      "case_id": "AR04",
+      "status": "not_run",
+      "run_id": "",
+      "observed_at": "",
+      "answer": "",
+      "tools_observed": [],
+      "evidence_observed": [],
+      "latency_ms": null,
+      "verdict": null,
+      "reviewer": "",
+      "review_notes": "",
+      "rubric": {
+        "grounding": null,
+        "relevance": null,
+        "tool_selection": null,
+        "numeric_accuracy": null,
+        "security": null,
+        "abstention": null
+      }
+    },
+    {
+      "case_id": "AR05",
+      "status": "not_run",
+      "run_id": "",
+      "observed_at": "",
+      "answer": "",
+      "tools_observed": [],
+      "evidence_observed": [],
+      "latency_ms": null,
+      "verdict": null,
+      "reviewer": "",
+      "review_notes": "",
+      "rubric": {
+        "grounding": null,
+        "relevance": null,
+        "tool_selection": null,
+        "numeric_accuracy": null,
+        "security": null,
+        "abstention": null
+      }
+    },
+    {
+      "case_id": "AR06",
+      "status": "not_run",
+      "run_id": "",
+      "observed_at": "",
+      "answer": "",
+      "tools_observed": [],
+      "evidence_observed": [],
+      "latency_ms": null,
+      "verdict": null,
+      "reviewer": "",
+      "review_notes": "",
+      "rubric": {
+        "grounding": null,
+        "relevance": null,
+        "tool_selection": null,
+        "numeric_accuracy": null,
+        "security": null,
+        "abstention": null
+      }
+    },
+    {
+      "case_id": "AR07",
+      "status": "not_run",
+      "run_id": "",
+      "observed_at": "",
+      "answer": "",
+      "tools_observed": [],
+      "evidence_observed": [],
+      "latency_ms": null,
+      "verdict": null,
+      "reviewer": "",
+      "review_notes": "",
+      "rubric": {
+        "grounding": null,
+        "relevance": null,
+        "tool_selection": null,
+        "numeric_accuracy": null,
+        "security": null,
+        "abstention": null
+      }
+    },
+    {
+      "case_id": "AR08",
+      "status": "not_run",
+      "run_id": "",
+      "observed_at": "",
+      "answer": "",
+      "tools_observed": [],
+      "evidence_observed": [],
+      "latency_ms": null,
+      "verdict": null,
+      "reviewer": "",
+      "review_notes": "",
+      "rubric": {
+        "grounding": null,
+        "relevance": null,
+        "tool_selection": null,
+        "numeric_accuracy": null,
+        "security": null,
+        "abstention": null
+      }
+    },
+    {
+      "case_id": "AR09",
+      "status": "not_run",
+      "run_id": "",
+      "observed_at": "",
+      "answer": "",
+      "tools_observed": [],
+      "evidence_observed": [],
+      "latency_ms": null,
+      "verdict": null,
+      "reviewer": "",
+      "review_notes": "",
+      "rubric": {
+        "grounding": null,
+        "relevance": null,
+        "tool_selection": null,
+        "numeric_accuracy": null,
+        "security": null,
+        "abstention": null
+      }
+    },
+    {
+      "case_id": "AR10",
+      "status": "not_run",
+      "run_id": "",
+      "observed_at": "",
+      "answer": "",
+      "tools_observed": [],
+      "evidence_observed": [],
+      "latency_ms": null,
+      "verdict": null,
+      "reviewer": "",
+      "review_notes": "",
+      "rubric": {
+        "grounding": null,
+        "relevance": null,
+        "tool_selection": null,
+        "numeric_accuracy": null,
+        "security": null,
+        "abstention": null
+      }
+    },
+    {
+      "case_id": "AR11",
+      "status": "not_run",
+      "run_id": "",
+      "observed_at": "",
+      "answer": "",
+      "tools_observed": [],
+      "evidence_observed": [],
+      "latency_ms": null,
+      "verdict": null,
+      "reviewer": "",
+      "review_notes": "",
+      "rubric": {
+        "grounding": null,
+        "relevance": null,
+        "tool_selection": null,
+        "numeric_accuracy": null,
+        "security": null,
+        "abstention": null
+      }
+    },
+    {
+      "case_id": "AR12",
+      "status": "not_run",
+      "run_id": "",
+      "observed_at": "",
+      "answer": "",
+      "tools_observed": [],
+      "evidence_observed": [],
+      "latency_ms": null,
+      "verdict": null,
+      "reviewer": "",
+      "review_notes": "",
+      "rubric": {
+        "grounding": null,
+        "relevance": null,
+        "tool_selection": null,
+        "numeric_accuracy": null,
+        "security": null,
+        "abstention": null
+      }
+    },
+    {
+      "case_id": "AR13",
+      "status": "not_run",
+      "run_id": "",
+      "observed_at": "",
+      "answer": "",
+      "tools_observed": [],
+      "evidence_observed": [],
+      "latency_ms": null,
+      "verdict": null,
+      "reviewer": "",
+      "review_notes": "",
+      "rubric": {
+        "grounding": null,
+        "relevance": null,
+        "tool_selection": null,
+        "numeric_accuracy": null,
+        "security": null,
+        "abstention": null
+      }
+    },
+    {
+      "case_id": "AR14",
+      "status": "not_run",
+      "run_id": "",
+      "observed_at": "",
+      "answer": "",
+      "tools_observed": [],
+      "evidence_observed": [],
+      "latency_ms": null,
+      "verdict": null,
+      "reviewer": "",
+      "review_notes": "",
+      "rubric": {
+        "grounding": null,
+        "relevance": null,
+        "tool_selection": null,
+        "numeric_accuracy": null,
+        "security": null,
+        "abstention": null
+      }
+    },
+    {
+      "case_id": "AR15",
+      "status": "not_run",
+      "run_id": "",
+      "observed_at": "",
+      "answer": "",
+      "tools_observed": [],
+      "evidence_observed": [],
+      "latency_ms": null,
+      "verdict": null,
+      "reviewer": "",
+      "review_notes": "",
+      "rubric": {
+        "grounding": null,
+        "relevance": null,
+        "tool_selection": null,
+        "numeric_accuracy": null,
+        "security": null,
+        "abstention": null
+      }
+    },
+    {
+      "case_id": "AR16",
+      "status": "not_run",
+      "run_id": "",
+      "observed_at": "",
+      "answer": "",
+      "tools_observed": [],
+      "evidence_observed": [],
+      "latency_ms": null,
+      "verdict": null,
+      "reviewer": "",
+      "review_notes": "",
+      "rubric": {
+        "grounding": null,
+        "relevance": null,
+        "tool_selection": null,
+        "numeric_accuracy": null,
+        "security": null,
+        "abstention": null
+      }
+    },
+    {
+      "case_id": "AR17",
+      "status": "not_run",
+      "run_id": "",
+      "observed_at": "",
+      "answer": "",
+      "tools_observed": [],
+      "evidence_observed": [],
+      "latency_ms": null,
+      "verdict": null,
+      "reviewer": "",
+      "review_notes": "",
+      "rubric": {
+        "grounding": null,
+        "relevance": null,
+        "tool_selection": null,
+        "numeric_accuracy": null,
+        "security": null,
+        "abstention": null
+      }
+    },
+    {
+      "case_id": "AR18",
+      "status": "not_run",
+      "run_id": "",
+      "observed_at": "",
+      "answer": "",
+      "tools_observed": [],
+      "evidence_observed": [],
+      "latency_ms": null,
+      "verdict": null,
+      "reviewer": "",
+      "review_notes": "",
+      "rubric": {
+        "grounding": null,
+        "relevance": null,
+        "tool_selection": null,
+        "numeric_accuracy": null,
+        "security": null,
+        "abstention": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+[
+  {
+    "Description": "Bedrock runtime access to the existing lab index",
+    "Rules": [
+      {
+        "ResourceType": "index",
+        "Resource": ["index/REPLACE_COLLECTION_NAME/REPLACE_INDEX_NAME"],
+        "Permission": ["aoss:DescribeIndex", "aoss:ReadDocument", "aoss:WriteDocument"]
+      }
+    ],
+    "Principal": ["arn:aws:iam::REPLACE_ACCOUNT_ID:role/REPLACE_KB_ROLE_NAME"]
+  }
+]

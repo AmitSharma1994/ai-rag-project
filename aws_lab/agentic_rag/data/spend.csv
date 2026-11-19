@@ -1,0 +1,11 @@
+expense_id,event_date,department,amount_inr
+EXP-001,2026-10-02,engineering,60000.00
+EXP-002,2026-10-06,engineering,40000.00
+EXP-003,2026-10-10,engineering,25000.00
+EXP-004,2026-10-04,finance,15000.00
+EXP-005,2026-10-11,finance,5000.00
+EXP-006,2026-10-09,sales,12000.00
+EXP-007,2026-09-15,engineering,30000.00
+EXP-008,2026-09-22,sales,8000.00
+EXP-009,2026-11-01,engineering,9000.00
+EXP-002,2026-10-06,engineering,40000.00

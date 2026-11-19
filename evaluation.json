@@ -1,0 +1,22 @@
+[
+  {"question":"How many annual leave days are available?","source":"leave.txt"},
+  {"question":"What is the sick leave entitlement?","source":"leave.txt"},
+  {"question":"How much annual leave can carry forward?","source":"leave.txt"},
+  {"question":"When is a medical certificate required?","source":"leave.txt"},
+  {"question":"What is the domestic hotel reimbursement cap?","source":"travel.txt"},
+  {"question":"What is the daily meal reimbursement limit?","source":"travel.txt"},
+  {"question":"When should travel expense claims be submitted?","source":"travel.txt"},
+  {"question":"Who approves international travel?","source":"travel.txt"},
+  {"question":"When must suspected security incidents be reported?","source":"security.txt"},
+  {"question":"Where should API keys be stored?","source":"security.txt"},
+  {"question":"Can customer personal data go into public AI tools?","source":"security.txt"},
+  {"question":"How often are access permissions reviewed?","source":"security.txt"},
+  {"question":"How many remote work days are allowed?","source":"remote.txt"},
+  {"question":"What are core collaboration hours?","source":"remote.txt"},
+  {"question":"What is the home internet reimbursement cap?","source":"remote.txt"},
+  {"question":"What is the annual learning budget?","source":"learning.txt"},
+  {"question":"How many learning days can employees request?","source":"learning.txt"},
+  {"question":"What is the capital of France?","source":null},
+  {"question":"Who won Wimbledon in 2024?","source":null},
+  {"question":"Explain photosynthesis in plants","source":null}
+]

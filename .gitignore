@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+.env
+evaluation-report.json
+.agent-data/
+aws_lab/build/
+aws_lab/.aws-sam/
+aws_lab/samconfig.toml
+aws_lab/packaged.yaml
+aws_lab/agentic_rag/build/
+aws_lab/agentic_rag/.aws-sam/
+aws_lab/agentic_rag/samconfig.toml
+aws_lab/agentic_rag/packaged.yaml
+aws_lab/agentic_rag/evaluation/my-results.json

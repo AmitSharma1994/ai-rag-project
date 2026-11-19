@@ -1,0 +1,272 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Agentic RAG learning system - async LangGraph, Bedrock KB, Glue and Athena.
+Parameters:
+  KnowledgeBaseId:
+    Type: String
+    Default: NOT_CONFIGURED
+    Description: Create and sync the KB separately in console, then update this parameter.
+  ModelId:
+    Type: String
+    Default: NOT_CONFIGURED
+    Description: Direct regional Bedrock Converse model with tool support; no inference profile in this template.
+    AllowedPattern: '[A-Za-z0-9.:_-]+'
+  DatabaseName:
+    Type: String
+    Default: ai_agentic_lab
+    AllowedPattern: '[a-z][a-z0-9_]{0,62}'
+  SearchType:
+    Type: String
+    Default: SEMANTIC
+    AllowedValues: [SEMANTIC, HYBRID]
+Resources:
+  DataBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: BucketOwnerEnforced
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+  BucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref DataBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource: [!GetAtt DataBucket.Arn, !Sub '${DataBucket.Arn}/*']
+            Condition:
+              Bool:
+                aws:SecureTransport: 'false'
+  Database:
+    Type: AWS::Glue::Database
+    Properties:
+      CatalogId: !Ref AWS::AccountId
+      DatabaseInput:
+        Name: !Ref DatabaseName
+  WorkGroup:
+    Type: AWS::Athena::WorkGroup
+    Properties:
+      Name: !Sub '${AWS::StackName}-analytics'
+      RecursiveDeleteOption: true
+      WorkGroupConfiguration:
+        EnforceWorkGroupConfiguration: true
+        PublishCloudWatchMetricsEnabled: true
+        BytesScannedCutoffPerQuery: 104857600
+        ResultConfiguration:
+          OutputLocation: !Sub 's3://${DataBucket}/athena-results/'
+          EncryptionConfiguration:
+            EncryptionOption: SSE_S3
+  GlueRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: {Service: glue.amazonaws.com}
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: TransformTrainingSpend
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: [s3:ListBucket, s3:GetBucketLocation]
+                Resource: !GetAtt DataBucket.Arn
+              - Effect: Allow
+                Action: s3:GetObject
+                Resource: [!Sub '${DataBucket.Arn}/raw/spend/*', !Sub '${DataBucket.Arn}/scripts/*', !Sub '${DataBucket.Arn}/curated/*', !Sub '${DataBucket.Arn}/glue-temp/*']
+              - Effect: Allow
+                Action: [s3:PutObject, s3:DeleteObject, s3:AbortMultipartUpload, s3:ListMultipartUploadParts]
+                Resource: [!Sub '${DataBucket.Arn}/curated/*', !Sub '${DataBucket.Arn}/glue-temp/*']
+              - Effect: Allow
+                Action: [glue:GetDatabase, glue:GetTable, glue:CreateTable, glue:UpdateTable]
+                Resource:
+                  - !Sub 'arn:${AWS::Partition}:glue:${AWS::Region}:${AWS::AccountId}:catalog'
+                  - !Sub 'arn:${AWS::Partition}:glue:${AWS::Region}:${AWS::AccountId}:database/${DatabaseName}'
+                  - !Sub 'arn:${AWS::Partition}:glue:${AWS::Region}:${AWS::AccountId}:table/${DatabaseName}/spend'
+              - Effect: Allow
+                Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws-glue/*'
+              - Effect: Allow
+                Action: cloudwatch:PutMetricData
+                Resource: '*'
+                Condition:
+                  StringEquals:
+                    cloudwatch:namespace: Glue
+  GlueJob:
+    Type: AWS::Glue::Job
+    Properties:
+      Role: !GetAtt GlueRole.Arn
+      GlueVersion: '5.0'
+      WorkerType: G.1X
+      NumberOfWorkers: 2
+      Timeout: 15
+      MaxRetries: 0
+      ExecutionProperty:
+        MaxConcurrentRuns: 1
+      Command:
+        Name: glueetl
+        PythonVersion: '3'
+        ScriptLocation: !Sub 's3://${DataBucket}/scripts/glue_spend.py'
+      DefaultArguments:
+        '--SOURCE_PATH': !Sub 's3://${DataBucket}/raw/spend/'
+        '--TARGET_PATH': !Sub 's3://${DataBucket}/curated/spend/'
+        '--DATABASE_NAME': !Ref DatabaseName
+        '--TABLE_NAME': spend
+        '--TempDir': !Sub 's3://${DataBucket}/glue-temp/'
+        '--enable-metrics': 'true'
+        '--job-bookmark-option': job-bookmark-disable
+  Jobs:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions: [{AttributeName: job_id, AttributeType: S}]
+      KeySchema: [{AttributeName: job_id, KeyType: HASH}]
+      SSESpecification: {SSEEnabled: true}
+      TimeToLiveSpecification: {AttributeName: expires_at, Enabled: true}
+      PointInTimeRecoverySpecification: {PointInTimeRecoveryEnabled: true}
+  DeadLetters:
+    Type: AWS::SQS::Queue
+    Properties:
+      MessageRetentionPeriod: 1209600
+      SqsManagedSseEnabled: true
+  Queue:
+    Type: AWS::SQS::Queue
+    Properties:
+      VisibilityTimeout: 720
+      MessageRetentionPeriod: 86400
+      SqsManagedSseEnabled: true
+      RedrivePolicy: {deadLetterTargetArn: !GetAtt DeadLetters.Arn, maxReceiveCount: 3}
+  Api:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: lab
+      EndpointConfiguration: {Type: REGIONAL}
+      Auth: {DefaultAuthorizer: AWS_IAM}
+      MethodSettings:
+        - ResourcePath: '/*'
+          HttpMethod: '*'
+          ThrottlingRateLimit: 2
+          ThrottlingBurstLimit: 4
+  JobsApi:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: build/app/
+      Runtime: python3.12
+      Architectures: [x86_64]
+      Handler: api.handler
+      Timeout: 15
+      MemorySize: 256
+      Environment:
+        Variables:
+          JOBS_TABLE: !Ref Jobs
+          QUEUE_URL: !Ref Queue
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: [dynamodb:PutItem, dynamodb:GetItem, dynamodb:UpdateItem]
+              Resource: !GetAtt Jobs.Arn
+            - Effect: Allow
+              Action: sqs:SendMessage
+              Resource: !GetAtt Queue.Arn
+      Events:
+        Submit:
+          Type: Api
+          Properties: {RestApiId: !Ref Api, Path: /jobs, Method: post}
+        Status:
+          Type: Api
+          Properties: {RestApiId: !Ref Api, Path: '/jobs/{job_id}', Method: get}
+  Worker:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: build/app/
+      Runtime: python3.12
+      Architectures: [x86_64]
+      Handler: worker.handler
+      Timeout: 120
+      MemorySize: 1024
+      Environment:
+        Variables:
+          JOBS_TABLE: !Ref Jobs
+          KNOWLEDGE_BASE_ID: !Ref KnowledgeBaseId
+          MODEL_ID: !Ref ModelId
+          DATABASE_NAME: !Ref DatabaseName
+          TABLE_NAME: spend
+          ATHENA_WORKGROUP: !Ref WorkGroup
+          DATA_BUCKET: !Ref DataBucket
+          SEARCH_TYPE: !Ref SearchType
+          LANGSMITH_TRACING: 'false'
+          LANGCHAIN_TRACING_V2: 'false'
+      Policies:
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action: [dynamodb:GetItem, dynamodb:UpdateItem]
+              Resource: !GetAtt Jobs.Arn
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource: !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}::foundation-model/${ModelId}'
+            - Effect: Allow
+              Action: bedrock:Retrieve
+              Resource: !Sub 'arn:${AWS::Partition}:bedrock:${AWS::Region}:${AWS::AccountId}:knowledge-base/${KnowledgeBaseId}'
+            - Effect: Allow
+              Action: [athena:StartQueryExecution, athena:GetQueryExecution, athena:GetQueryResults]
+              Resource: !Sub 'arn:${AWS::Partition}:athena:${AWS::Region}:${AWS::AccountId}:workgroup/${WorkGroup}'
+            - Effect: Allow
+              Action: [glue:GetDatabase, glue:GetTable, glue:GetPartitions]
+              Resource:
+                - !Sub 'arn:${AWS::Partition}:glue:${AWS::Region}:${AWS::AccountId}:catalog'
+                - !Sub 'arn:${AWS::Partition}:glue:${AWS::Region}:${AWS::AccountId}:database/${DatabaseName}'
+                - !Sub 'arn:${AWS::Partition}:glue:${AWS::Region}:${AWS::AccountId}:table/${DatabaseName}/spend'
+            - Effect: Allow
+              Action: [s3:ListBucket, s3:GetBucketLocation]
+              Resource: !GetAtt DataBucket.Arn
+            - Effect: Allow
+              Action: s3:GetObject
+              Resource: [!Sub '${DataBucket.Arn}/curated/*', !Sub '${DataBucket.Arn}/athena-results/*']
+            - Effect: Allow
+              Action: [s3:PutObject, s3:AbortMultipartUpload]
+              Resource: !Sub '${DataBucket.Arn}/athena-results/*'
+      Events:
+        Jobs:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt Queue.Arn
+            BatchSize: 1
+            FunctionResponseTypes: [ReportBatchItemFailures]
+  ApiLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: {LogGroupName: !Sub '/aws/lambda/${JobsApi}', RetentionInDays: 7}
+  WorkerLogs:
+    Type: AWS::Logs::LogGroup
+    Properties: {LogGroupName: !Sub '/aws/lambda/${Worker}', RetentionInDays: 7}
+Outputs:
+  ApiBaseUrl:
+    Value: !Sub 'https://${Api}.execute-api.${AWS::Region}.${AWS::URLSuffix}/lab'
+  CallerInvokeArn:
+    Value: !Sub 'arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${Api}/lab/*/jobs*'
+  DataBucket: {Value: !Ref DataBucket}
+  DatabaseName: {Value: !Ref DatabaseName}
+  GlueJobName: {Value: !Ref GlueJob}
+  AthenaWorkGroup: {Value: !Ref WorkGroup}
+  JobsTable: {Value: !Ref Jobs}
+  WorkerFunction: {Value: !Ref Worker}
+  ApiFunction: {Value: !Ref JobsApi}
+  QueueUrl: {Value: !Ref Queue}
+  DeadLetterQueue: {Value: !Ref DeadLetters}

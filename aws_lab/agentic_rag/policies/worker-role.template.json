@@ -1,0 +1,75 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "WriteWorkerLogs",
+      "Effect": "Allow",
+      "Action": ["logs:CreateLogStream", "logs:PutLogEvents"],
+      "Resource": "arn:aws:logs:REPLACE_REGION:REPLACE_ACCOUNT_ID:log-group:/aws/lambda/REPLACE_WORKER_FUNCTION_NAME:*"
+    },
+    {
+      "Sid": "ConsumeWork",
+      "Effect": "Allow",
+      "Action": ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:GetQueueAttributes"],
+      "Resource": "arn:aws:sqs:REPLACE_REGION:REPLACE_ACCOUNT_ID:REPLACE_SOURCE_QUEUE_NAME"
+    },
+    {
+      "Sid": "UpdateJobsAndQueryOwnership",
+      "Effect": "Allow",
+      "Action": ["dynamodb:GetItem", "dynamodb:UpdateItem"],
+      "Resource": "arn:aws:dynamodb:REPLACE_REGION:REPLACE_ACCOUNT_ID:table/REPLACE_JOBS_TABLE_NAME"
+    },
+    {
+      "Sid": "RetrieveOnlyFromLabKnowledgeBase",
+      "Effect": "Allow",
+      "Action": "bedrock:Retrieve",
+      "Resource": "arn:aws:bedrock:REPLACE_REGION:REPLACE_ACCOUNT_ID:knowledge-base/REPLACE_KNOWLEDGE_BASE_ID"
+    },
+    {
+      "Sid": "InvokeSelectedRegionalModel",
+      "Effect": "Allow",
+      "Action": "bedrock:InvokeModel",
+      "Resource": "arn:aws:bedrock:REPLACE_REGION::foundation-model/REPLACE_MODEL_ID"
+    },
+    {
+      "Sid": "QueryLabWorkgroup",
+      "Effect": "Allow",
+      "Action": ["athena:StartQueryExecution", "athena:GetQueryExecution", "athena:GetQueryResults"],
+      "Resource": "arn:aws:athena:REPLACE_REGION:REPLACE_ACCOUNT_ID:workgroup/REPLACE_ATHENA_WORKGROUP_NAME"
+    },
+    {
+      "Sid": "ReadLabCatalog",
+      "Effect": "Allow",
+      "Action": ["glue:GetDatabase", "glue:GetTable", "glue:GetPartitions", "glue:GetPartition", "glue:BatchGetPartition"],
+      "Resource": [
+        "arn:aws:glue:REPLACE_REGION:REPLACE_ACCOUNT_ID:catalog",
+        "arn:aws:glue:REPLACE_REGION:REPLACE_ACCOUNT_ID:database/REPLACE_DATABASE_NAME",
+        "arn:aws:glue:REPLACE_REGION:REPLACE_ACCOUNT_ID:table/REPLACE_DATABASE_NAME/spend"
+      ]
+    },
+    {
+      "Sid": "FindBucketRegion",
+      "Effect": "Allow",
+      "Action": "s3:GetBucketLocation",
+      "Resource": "arn:aws:s3:::REPLACE_BUCKET_NAME"
+    },
+    {
+      "Sid": "ListDedicatedLabBucket",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::REPLACE_BUCKET_NAME"
+    },
+    {
+      "Sid": "ReadCuratedAndQueryResults",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": ["arn:aws:s3:::REPLACE_BUCKET_NAME/curated/*", "arn:aws:s3:::REPLACE_BUCKET_NAME/athena-results/*"]
+    },
+    {
+      "Sid": "WriteQueryResults",
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"],
+      "Resource": "arn:aws:s3:::REPLACE_BUCKET_NAME/athena-results/*"
+    }
+  ]
+}

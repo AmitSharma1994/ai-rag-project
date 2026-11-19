@@ -1,0 +1,6 @@
+{
+    "httpMethod": "POST",
+    "path": "/ask",
+    "body": "{\"question\":\"How many annual leave days are available?\"}",
+    "isBase64Encoded": false
+}

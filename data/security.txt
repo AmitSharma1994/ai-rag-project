@@ -1,0 +1,2 @@
+FICTIONAL TRAINING POLICY — Security
+Report suspected security incidents to the security team within 1 hour of discovery. Customer personal data must not be copied into public AI tools. Production access requires multifactor authentication and role approval. Access permissions are reviewed every quarter. API keys belong in the approved secrets manager and must not appear in source code or logs.

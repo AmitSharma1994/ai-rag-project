@@ -1,0 +1,4 @@
+langchain-aws==1.9.0
+langchain-core==1.6.10
+langgraph==1.2.15
+boto3==1.43.114

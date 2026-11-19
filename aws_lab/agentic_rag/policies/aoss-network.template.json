@@ -1,0 +1,13 @@
+[
+  {
+    "Description": "Private Bedrock access to this lab collection",
+    "Rules": [
+      {
+        "ResourceType": "collection",
+        "Resource": ["collection/REPLACE_COLLECTION_NAME"]
+      }
+    ],
+    "AllowFromPublic": false,
+    "SourceServices": ["bedrock.amazonaws.com"]
+  }
+]
